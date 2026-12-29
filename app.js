@@ -552,9 +552,9 @@ class Scrubber {
 
     /** @param {HTMLVideoElement} video - line keeps up with it from now on */
     follow(video) {
-        video.addEventListener('durationchange', () => {
+        video.addEventListener('loadedmetadata', () => {
             this.mark();
-            wake();              // now there is something to show
+            this.call();         // may come long after its page
         });
         video.addEventListener('timeupdate', () => this.mark());
         video.addEventListener('seeked', () => this.arrive());
