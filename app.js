@@ -55,6 +55,12 @@ const BLUR = {
     small: 5,            // label & exit button
 };
 
+/**
+ * Less than that is sharp; px. Safari shows any blur below 1 px as if it were
+ * 1, so things would stay soft to the very end & then jump into focus.
+ */
+const LEAST_BLUR = 'GestureEvent' in window ? 0.55 : 0.1;
+
 // helpers  ###################################################################
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -906,7 +912,7 @@ const pace = {
  */
 function blur(part, px) {
     const radius = Math.round(px * view.blur * 100) / 100;
-    const filter = radius < 0.1 ? 'none' : `blur(${radius}px)`;
+    const filter = radius < LEAST_BLUR ? 'none' : `blur(${radius}px)`;
     if (part.style.filter !== filter) {
         part.style.filter = filter;
     }
@@ -1569,6 +1575,7 @@ function showParts(entries) {
         const isTitle = part.tagName === 'H1';
         const px = (isTitle ? BLUR.title : BLUR.text) * view.blur;
         const lowPx = isTitle ? 34 : 22;
+        const sharp = px > LEAST_BLUR ? 1 - LEAST_BLUR / px : 0;
         partWatcher.unobserve(part);
         part.classList.remove('unseen');
         seen.add(part);
@@ -1577,7 +1584,10 @@ function showParts(entries) {
                 opacity: 0,
                 filter: `blur(${px}px)`,
                 transform: `translateY(${lowPx}px)`,
-            }, {opacity: 1, filter: 'blur(0px)', transform: 'none'}],
+            },
+            {filter: `blur(${LEAST_BLUR}px)`, offset: sharp},
+            {filter: 'none', offset: sharp},
+            {opacity: 1, filter: 'none', transform: 'none'}],
             {
                 delay: delayMs,
                 duration: isTitle ? 900 : 800,
