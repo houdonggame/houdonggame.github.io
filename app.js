@@ -698,7 +698,7 @@ class Scrubber {
         // on a phone it has a place of its own below the picture
         const isShown = view.isGrid || this.isFresh || this.isOver
             || this.isHeld || this.film.isHalted
-            || this.way.matches(':focus-visible');
+            || hasRing(this.way);
         this.show.target = isShown ? 1 : 0;
         wake();
     }
@@ -789,6 +789,12 @@ for (const {show} of apps) {
 /** @returns {object} app a link belongs to, if any */
 function findApp(link) {
     return apps.find((app) => app.link === link) || null;
+/** @returns {boolean} if the keyboard is on an element & its ring shows */
+function hasRing(element) {
+    return root.classList.contains('keys')
+        && element.matches(':focus-visible');
+}
+
 }
 
 /** Shows the line of the film on the open page, if it has one. */
@@ -1920,7 +1926,7 @@ addEventListener('keydown', (event) => {
 });
 
 dock.addEventListener('focusin', (event) => {
-    if (event.target.matches(':focus-visible')) {
+    if (hasRing(event.target)) {
         now.focus = findApp(event.target);
         if (now.mode === 'page') {
             now.isDockUp = true;
@@ -1962,6 +1968,11 @@ function makeLens() {
     }
     const base = 64;
     const reach = (apps.length - 1) / 2 * DOCK.pitch + DOCK.end;
+// Safari puts its ring on whatever a script gives the focus, eg on the icon of
+// an app that was closed with a tap: rings only once a key was used
+addEventListener('keydown', () => root.classList.add('keys'), true);
+addEventListener('pointerdown', () => root.classList.remove('keys'), true);
+
     const w = Math.round(reach * 2 * base);
     const h = Math.round(DOCK.height * base);
     const canvas = document.createElement('canvas');
