@@ -21,7 +21,8 @@ h1:focus{outline:none}
 
 /* ---------- home ---------- */
 .js,.js body{height:100%;overflow:hidden;overscroll-behavior:none}
-#wall{position:fixed;inset:-24px;background:#174a60 url(images/wall.jpg) center/cover;will-change:transform,filter}
+#wall{position:fixed;inset:-24px;background:#174a60 url(images/wall.jpg) center/cover;will-change:transform}
+.js #wall::after{content:"";position:absolute;inset:0;background:url(images/wall-soft.jpg) center/cover;opacity:var(--soft,0);will-change:opacity}
 .js #wall{opacity:0}
 #home{position:fixed;inset:0;pointer-events:none}
 #name{position:absolute;left:50%;top:0;will-change:transform,opacity,filter}
@@ -51,7 +52,7 @@ html:not(.js) .stage:empty{display:none}
 /* also catches the mouse around the glass, where icons stick out */
 #glass::before{content:"";position:absolute;inset:-56px 0 -24px}
 /* as large as the screen: Safari cuts off what leaves a blurred box */
-.grid #dock{z-index:1;width:100%;height:100%;pointer-events:none}.grid #glass,.grid #tip,.grid #line,.grid #dot{display:none}
+.grid #dock{z-index:1;width:100%;height:100%;pointer-events:none;transform-origin:0 0;will-change:transform,filter}.grid #glass,.grid #tip,.grid #line,.grid #dot{display:none}
 .app img{width:128px;height:128px;filter:drop-shadow(0 5px 9px #0000003d);-webkit-user-drag:none;transition:filter .16s linear}
 .app:active img,.down img{filter:drop-shadow(0 3px 6px #00000040) brightness(.82)}
 .app span{position:absolute;left:50%;top:138px;transform:translateX(-50%);color:#fff;font-size:22px;font-weight:530;white-space:nowrap;opacity:0;pointer-events:none}
@@ -74,10 +75,14 @@ html:not(.js) .stage:empty{display:none}
 .js .win{position:fixed;inset:0;display:none;background:#fff;transform-origin:0 0;overflow:hidden;contain:strict}
 .js .win.on{display:block}
 .js .scroll{position:absolute;inset:0;overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* a layer each, or Safari paints the whole page anew in every frame of a blur; Chrome does not sharpen the text of such a layer: there only on the move */
+.safari .win.on,.grid .win.on:not(.still){will-change:transform,opacity,filter}
+.safari :is(.scroll,#exit svg),.grid .win:not(.still) .scroll{will-change:transform,filter}
+/* on a phone all of the window goes out of focus, its edge too */
+.grid .win{background:none}.grid .scroll{background:#fff}
 .js .win.reads .scroll{overflow-y:auto}
 .stage{position:relative;height:62vh;overflow:hidden;background:#0c0d11}
 .js .stage{position:absolute;z-index:1;left:0;top:0;width:100vw;height:100%;cursor:pointer}
-.ghost{position:absolute;left:0;top:0;width:100vw;height:100vw;transform-origin:0 0;pointer-events:none}
 .film{position:absolute;left:0;top:0;width:var(--film-w,100%);height:var(--film-h,100%);transform-origin:0 0}
 .film>video,.film>img,.stand{position:absolute;inset:0;width:100%;height:100%}
 .film>video,.film>img{object-fit:cover}
@@ -164,7 +169,7 @@ article img{width:100%;height:auto;border-radius:28px;background:var(--mist)}
 .schools{margin-top:40px;font-size:clamp(17px,1.55vw,22px);line-height:1.45}
 .schools dt{font-weight:620}.schools dd{color:var(--soft)}.schools dd+dt{margin-top:20px}
 
-#contact{background:#174a60 url(images/wall.jpg) center/cover}
+#contact,.grid #contact .scroll{background:#174a60 url(images/wall.jpg) center/cover}.grid #contact{background:none}
 .contact{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 0 170px;color:#fff}
 .contact img{width:clamp(96px,10vw,140px);border-radius:0;background:none;filter:drop-shadow(0 8px 20px #04101c59)}
 .contact h1{font-size:clamp(44px,5vw,72px);margin-top:26px;text-shadow:0 2px 20px #06182a55}
@@ -193,7 +198,10 @@ article img{width:100%;height:auto;border-radius:28px;background:var(--mist)}
 @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 .card{display:block;aspect-ratio:5/7;border-radius:7%/5%;background:#fff url(images/cards.webp);background-size:400% 400%;
   background-position:calc(mod(var(--n),4)*33.3333%) calc(round(down,var(--n)/4,1)*33.3333%);box-shadow:0 1px 2px #0003,0 12px 26px #1a230552}
-.table .card{width:25vmin}
+/* the shadow is a picture: 90 real ones take a phone too long */
+.table .card{width:25vmin;position:relative;box-shadow:none}
+.table .card::before{content:"";position:absolute;z-index:-1;inset:-21.5% -30% -35.7%;background:url(images/card-shade.webp) 0 0/100% 100%}
+.grid .table .deal>div:is(:nth-child(-n+2),:nth-child(n+8)){display:none}
 .round{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,56px)}
 .round .card{width:62%;margin:0 0 34px;box-shadow:0 0 0 1px #15181d14,0 14px 34px #15181d24}
 .round>:nth-child(1) .card{transform:rotate(-3deg)}.round>:nth-child(2) .card{transform:rotate(2deg)}.round>:nth-child(3) .card{transform:rotate(-1.5deg)}
