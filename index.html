@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Houdong Pan</title>
+<meta name="description" content="Houdong Pan, game programmer in Los Angeles. Gameplay systems in C++ and C#, in Unreal Engine 5 and Unity.">
+<meta name="theme-color" content="#174a60">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<div id="wall"></div>
+
+<button id="exit" type="button" aria-label="Back to the home screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5"/></svg></button>
+
+<main id="home">
+  <h1 id="name" aria-label="Houdong Pan">
+    <svg viewBox="0 0 3300 760" aria-hidden="true">
+      <path pathLength="1" d="M52.5 96.5l7.9-7.2l8.2-6.9l8.7-6.2l9.3-5.4l9.9-4.1l10.3-2.6l10.7-0.8l10.6 1.1l10.4 2.6l10.3 2.9l10.5 2.4l10.6 1l10.7-0.8l10.3-2.9l9.6-4.6l8.9-5.9l8.4-6.7l-4.4 10.1l-4.2 10.3l-3.8 10.4l-3.5 10.4l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.4 10.5l-3.5 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.5 10.5l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.2 10.6l-3.1 10.6l-3.1 10.6l-3 10.6l-3.2 10.6l-3.4 10.6l-3.5 10.5l-3.7 10.4l-3.7 10.4l-3.7 10.4l-3.7 10.5l-3.6 10.4l-3.5 10.5l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.5 10.5l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.5 10.5l-3.5 10.5l-3.5 10.4l-3.6 10.5"/>
+      <path pathLength="1" d="M467.2 51.1l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.3 10.5l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.5 10.5l-3.6 10.5l-3.7 10.4l-3.7 10.4l-3.8 10.4l-3.8 10.4l-3.7 10.4l-3.6 10.5l-3.3 10.5l-3.2 10.6l-3 10.7l-2.9 10.7l-2.9 10.6l-3 10.7l-3.1 10.6l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.4 10.5l3.4-10.4l3.3-10.4l3.4-10.4l3.3-10.4l3.3-10.4l3.3-10.5l3-10.5l2.8-10.6l2.4-10.6l1.9-10.8l1.1-10.9l0.4-10.9l-0.6-11l-1.4-10.8l-2.3-10.7l-3.2-10.5l-4.1-10.1l-5-9.7l-6-9.2l-7.1-8.3l-8-7.4l-9-6.2l-9.6-5.2l-10.2-4.1l-10.5-3.1l-10.7-2.2l-10.8-1.5l-10.9-0.8l-11-0.2l-10.9 0.4l-10.9 0.9l-10.9 1.3l-10.8 1.8l-10.6 2.4l-10.5 3.2l-9.9 4.6l-9 6.3l-7.3 8.1l-5.1 9.6l-2.5 10.6l0.3 10.9l3.2 10.4l5.9 9.2l7.9 7.5l9.2 6l9.9 4.6l10.4 3.4l10.6 2.6l10.8 1.9l10.8 1.3l10.9 0.9l11 0.4l10.9 0l10.9-0.3l11-0.6l10.9-0.9l10.8-1.3l10.9-1.6l10.7-2l10.7-2.2l10.7-2.5l10.6-2.7l10.5-2.9l10.6-3l10.5-3.1l10.4-3.1l10.5-3.2l10.4-3.3l10.5-3.3l10.4-3.3l10.4-3.3l10.5-3.3l10.4-3.4"/>
+      <path pathLength="1" d="M691.8 305.5l-8.7-6.9l-8.9-6.3l-9.5-5.6l-10.1-4.3l-10.6-2.8l-10.9-1.4l-11 0.1l-10.9 1.4l-10.7 2.7l-10.3 3.9l-9.7 5l-9.2 6.2l-8.4 7l-7.7 7.9l-7 8.5l-6.3 9l-5.6 9.5l-4.9 9.8l-4.2 10.2l-3.5 10.4l-2.8 10.6l-2 10.8l-1.2 11l-0.1 11l1.1 10.9l2.2 10.8l3.8 10.3l5.4 9.6l7.1 8.3l8.6 6.9l9.7 5.1l10.4 3.5l10.9 1.9l10.9 0.4l11-1l10.7-2.3l10.4-3.6l9.9-4.9l9.2-5.9l8.5-7l7.8-7.7l7.1-8.4l6.4-9l5.7-9.4l5.1-9.7l4.3-10.1l3.7-10.4l3-10.6l2.2-10.8l1.5-10.9l0.7-10.9l-0.1-11l-0.9-11l-1.4-10.9l-1.8-10.9l10.6-0.6l10.7-0.4l10.6-0.1l10.7 0.2l10.6 0.3l10.7 0l10.6-0.5l10.6-1.1l10.5-1.7l10.4-2.2l10.3-2.8l10-3.5l9.7-4.4l9.3-5.2l9-5.7l-4.2 10.2l-4.1 10.2l-3.7 10.4l-3.5 10.4l-3.5 10.5l-3.3 10.5l-3.5 10.5l-3.4 10.5l-3.4 10.4l-3.5 10.5l-3.6 10.4l-3.5 10.5l-3.3 10.5l-2.9 10.6l-2.2 10.8l-0.8 11l1.3 10.9l4.4 10l7.9 7.6l10.3 3.7l11 0.4l10.8-1.9l10.5-3.5l10-4.6l9.6-5.4l9.2-6l8.9-6.6l8.5-7l8.2-7.4l7.9-7.6l7.6-8l7.2-8.3l7-8.6l6.6-8.8l6.3-9l6.1-9.2l5.7-9.4l5.5-9.6l5.2-9.7l4.8-9.9l4.5-10.1l4.2-10.2l4-10.3l3.8-10.3l3.7-10.4l3.7-10.4l-3.7 10.4l-3.8 10.4l-3.8 10.4l-4 10.3l-4 10.3l-4.1 10.3l-3.8 10.4l-3.6 10.4l-3.3 10.6l-3.1 10.6l-3 10.6l-2.9 10.7l-2.9 10.7l-3 10.6l-2.7 10.7l-2 10.9l-0.4 11l2.4 10.8l6.4 8.8l9.8 4.9l11 0.8l10.9-1.9l10.4-3.7l9.9-4.8l9.5-5.6l9.1-6.4l8.5-7l8.2-7.4l7.8-7.9l7.4-8.2l6.9-8.6l6.4-9l5.8-9.4l5.1-9.8l4.5-10.1l4.3-10.2l4.4-10.1l4.9-10l5.5-9.6l6.1-9.2l6.7-8.8l7.3-8.3l7.9-7.7l8.5-7l9.1-6.3l9.7-5.2l10.3-4.2l10.6-3l10.9-1.8l11-0.7l11.1 0.5l10.9 1.5l10.8 2.3l10.6 3.1l10.5 3.7l10.3 4l-10.2-3.9l-10.4-3.7l-10.4-3.1l-10.7-2.3l-10.9-1.5l-10.9-0.6l-10.9 0.6l-10.8 1.7l-10.6 2.8l-10.2 4.1l-9.6 5.1l-9.1 6.1l-8.5 6.9l-7.9 7.6l-7.3 8.1l-6.7 8.7l-6.2 9l-5.5 9.5l-5 9.7l-4.5 10l-4.1 10.1l-3.5 10.4l-2.7 10.6l-1.9 10.8l-1 10.9l0.1 10.9l1.3 10.9l2.9 10.5l4.9 9.8l7.4 8l9.5 5.3l10.7 2.3l10.9-0.4l10.7-2.4l10.2-3.8l9.9-4.8l9.4-5.6l8.9-6.3l8.6-6.8l8.2-7.2l7.8-7.7l7.5-8l7.1-8.3l6.8-8.6l6.4-8.8l6.1-9.2l5.7-9.3l5.4-9.5l5-9.8l4.6-9.9l4.4-10l4-10.2l3.8-10.3l3.6-10.3l3.5-10.4l3.4-10.4l3.4-10.4l3.4-10.4l3.4-10.4l3.5-10.4l3.4-10.4l3.5-10.4l3.4-10.4l3.5-10.3l3.4-10.4l3.5-10.4l3.5-10.4l3.4-10.4l3.5-10.4l3.4-10.4l3.5-10.3l3.5-10.4l3.4-10.4l3.5-10.4l3.4-10.4l3.5-10.4l3.5-10.3l3.5-10.4l3.5-10.4l-3.5 10.5l-3.5 10.4l-3.6 10.5l-3.5 10.4l-3.5 10.5l-3.4 10.5l-3.5 10.5l-3.5 10.4l-3.5 10.5l-3.5 10.5l-3.5 10.4l-3.5 10.5l-3.4 10.5l-3.5 10.4l-3.6 10.5l-3.4 10.5l-3.5 10.4l-3.5 10.5l-3.5 10.5l-3.5 10.4l-3.5 10.5l-3.4 10.5l-3.5 10.5l-3.5 10.5l-3.5 10.4l-3.6 10.4l-3.9 10.4l-3.9 10.3l-3.9 10.3l-3.9 10.3l-3.6 10.5l-3.4 10.5l-3.3 10.5l-3.1 10.6l-2.9 10.6l-2.7 10.7l-2 10.9l-0.8 11l1.6 10.8l5.2 9.7l8.9 6.3l10.8 2.3l11-0.8l10.7-2.6l10.3-3.9l9.9-4.9l9.3-5.8l8.9-6.6l8.6-7l8.2-7.3l7.9-7.7l7.6-8l7.3-8.3l6.7-8.7l6.3-9.1l5.7-9.5l5.2-9.7l4.7-10l4.5-10l4.6-10.1l4.9-9.9l5.5-9.5l6.3-9.1l7-8.5l7.7-7.9l8.5-7l9.2-6.1l9.8-5.1l10.3-3.9l10.7-2.6l11-1.2l11 0l11 1.4l10.6 2.9l10.1 4.5l9.4 5.8l8.7 6.7l8.4 7.1l-8.4-7.1l-8.8-6.6l-9.3-5.8l-10.1-4.5l-10.6-2.9l-10.9-1.5l-11 0l-10.9 1.3l-10.7 2.6l-10.3 3.8l-9.8 5l-9.2 6.1l-8.5 7l-7.7 7.9l-7 8.5l-6.3 9l-5.6 9.5l-5 9.8l-4.4 10.1l-3.7 10.4l-3 10.6l-2 10.8l-1 11l0 11l1.1 10.9l2.3 10.8l3.6 10.4l5.3 9.6l7 8.5l8.6 6.8l9.7 5.2l10.4 3.6l10.9 1.9l11 0.5l10.9-0.9l10.8-2.4l10.4-3.6l9.9-4.8l9.3-5.9l8.6-6.9l7.8-7.7l7.1-8.4l6.4-9l5.8-9.4l5-9.7l4.4-10.1l3.7-10.4l3-10.6l2.3-10.8l1.5-10.9l0.7-11l-0.1-11l-0.6-11l-1-11l-1.2-10.9l10.9 0.3l10.9 0.1l10.9-0.3l10.9-1l10.7-1.9l10.5-2.8l10.3-3.5l10.2-4l10-4.2l10.2-3.9l10.6-2.4l10.8 0.8l8.7 6.2l3.8 10.1l-0.1 10.8l-2 10.7l-2.9 10.5l-3.2 10.5l-3.1 10.4l-3 10.5l-2.9 10.5l-2.9 10.5l-3 10.5l-3.1 10.4l-3.4 10.4l-3.6 10.3l-3.8 10.2l-3.9 10.2l-3.8 10.2l-3.7 10.2l-3.6 10.3l-3.5 10.3l3.5-10.4l3.7-10.4l3.7-10.4l3.8-10.3l4-10.3l4.3-10.1l4.7-10l5-9.8l5.6-9.5l6-9.2l6.6-8.9l7-8.5l7.2-8.4l7.2-8.2l7.3-8.3l7.3-8.3l7.4-8.2l7.5-8l8-7.6l8.3-7.2l8.9-6.5l9.4-5.8l9.8-4.9l10.4-3.7l10.8-2.3l11-0.2l10.5 3l8.7 6.6l5.4 9.5l2 10.8l-0.4 11l-1.9 10.9l-2.8 10.6l-3.3 10.5l-3.5 10.5l-3.7 10.4l-3.6 10.4l-3.7 10.4l-3.6 10.4l-3.6 10.4l-3.3 10.5l-2.8 10.7l-1.6 10.8l0.4 11l3.9 10.2l8.1 7.4l10.4 3.1l11-0.2l10.8-2.3l10.4-3.7l9.8-5l9.2-6l8.6-6.9l8.1-7.4l7.8-7.8l7.6-8l7.4-8.2l7-8.5l6.7-8.8l6.2-9l5.8-9.4l5.4-9.6l5-9.8l5-9.9l5.1-9.7l5.5-9.6l6-9.2l6.7-8.7l7.4-8.3l7.9-7.6l8.6-6.9l9.1-6.1l9.7-5.3l10.2-4.2l10.6-3l10.9-1.7l11-0.5l11 0.5l10.9 1.5l10.8 2.2l10.6 2.8l10.5 3.3l10.5 3.6l-10.5-3.5l-10.5-3.3l-10.6-2.9l-10.8-2.3l-11-1.4l-11-0.5l-11 0.6l-10.9 1.7l-10.6 3l-10.2 4.1l-9.7 5.3l-9.1 6.1l-8.6 7l-7.9 7.6l-7.3 8.3l-6.6 8.8l-6.1 9.2l-5.6 9.5l-5.2 9.7l-4.8 9.9l-4.3 10.2l-3.6 10.4l-2.7 10.7l-1.7 10.9l-0.5 11l0.6 11l1.7 10.8l3.3 10.6l5.2 9.6l7.8 7.8l9.8 4.8l10.9 1.5l10.9-1l10.7-2.9l10.1-4.3l9.7-5.3l9.2-6l8.9-6.6l8.5-7l8.2-7.3l8-7.6l7.7-7.9l7.3-8.3l6.9-8.6l6.5-8.9l6.1-9.2l5.7-9.4l5.3-9.7l4.8-9.8l4.6-10.1l4.1-10.2l3.9-10.3l3.6-10.4l3.5-10.5l3.5-10.5l3.5-10.4l3.5-10.5l-3.4 10.6l-3.3 10.5l-3.5 10.5l-3.6 10.4l-3.8 10.4l-4 10.3l-4 10.3l-3.9 10.3l-3.7 10.5l-3.4 10.5l-3.2 10.5l-3 10.7l-3 10.6l-2.9 10.7l-3 10.6l-3.1 10.6l-3.3 10.6l-3.2 10.5l-3.4 10.6l-3.3 10.5l-3.5 10.5l-3.5 10.5l-3.5 10.4l-3.6 10.5l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.3 10.5l-3.4 10.5l-3.5 10.5l-3.5 10.5l-3.6 10.4l-3.8 10.4l-4 10.3l-4.3 10.2l-4.7 9.9l-5.3 9.8l-5.9 9.3l-6.8 8.7l-7.7 7.9l-8.7 6.8l-9.7 5.3l-10.4 3.5l-11 1.4l-11-1.1l-10.3-3.7l-8.8-6.6l-6-9.2l-2.7-10.7l0.2-11l2.5-10.8l4-10.2l5.1-9.8l6-9.3l6.5-8.9l7.1-8.5l7.5-8.1l7.9-7.8l8.1-7.4l8.4-7.2l8.7-6.9l8.7-6.7l8.9-6.6l9-6.5l8.9-6.4l9-6.4l9.1-6.4l9.1-6.3l9.1-6.1l9.4-6l9.4-5.7l9.5-5.6l9.6-5.5l9.6-5.5l9.6-5.4l9.6-5.5l9.6-5.5l9.6-5.5"/>
+      <path pathLength="1" d="M2414.3 173.4l8.8-6l8.8-6.1l8.7-6.2l8.6-6.4l8.5-6.5l8.4-6.6l8.2-6.8l8.3-6.8l8.1-6.9l8.1-7l7.9-7.2l7.7-7.4l7.4-7.8l6.9-8.1l6.5-8.5l5.9-8.9l5.6-9.1l-4.6 10.1l-4.3 10.2l-3.9 10.3l-3.6 10.5l-3.2 10.6l-2.9 10.7l-2.8 10.7l-2.8 10.8l-2.7 10.7l-2.7 10.7l-2.9 10.8l-2.9 10.6l-3.2 10.7l-3.4 10.5l-3.6 10.5l-3.8 10.4l-4 10.3l-3.9 10.4l-3.8 10.4l-3.7 10.4l-3.6 10.5l-3.5 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.5 10.5l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.6l-3.5 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.5l-3.4 10.6l-3.4 10.5l-3.4 10.6l-3.4 10.5l3.4-10.5l3.4-10.5l3.4-10.6l3.4-10.5l3.4-10.5l3.4-10.5l3.5-10.5l3.4-10.5l3.4-10.5l3.4-10.5l3.4-10.5l3.4-10.6l3.4-10.5l3.4-10.5l3.4-10.5l3.5-10.5l3.4-10.5l3.4-10.5l3.4-10.5l3.5-10.5l3.5-10.5l3.6-10.5l3.7-10.4l4-10.3l4.2-10.2l4.5-10.1l5-9.9l5.4-9.6l5.8-9.4l6.1-9.2l6.5-8.9l6.8-8.8l7-8.5l7.2-8.4l7.5-8.1l7.6-8l7.9-7.8l8-7.6l8.2-7.4l8.4-7.2l8.7-6.7l9.1-6.4l9.4-5.8l9.8-5.1l10.2-4.2l10.6-3.3l10.8-2.2l11-1.1l11 0.3l10.9 1.8l10.4 3.6l9.5 5.6l8.1 7.5l6.3 9.1l4.5 10.1l2.8 10.6l1.3 11l0.2 11.1l-0.9 11l-1.8 10.9l-2.5 10.7l-3.2 10.6l-3.9 10.3l-4.7 10.1l-5.3 9.6l-6 9.3l-6.6 8.9l-7.1 8.5l-7.6 8l-8 7.6l-8.5 7.1l-8.9 6.6l-9.1 6.1l-9.5 5.7l-9.7 5.2l-10 4.8l-10.2 4.4l-10.3 4l-10.4 3.5l-10.6 3.2l-10.7 2.7l-10.9 2.2l-10.8 2l-11 1.6l-10.9 1.5"/>
+      <path pathLength="1" d="M2894.2 293.3l-10.4-3.7l-10.4-3.6l-10.5-3.1l-10.7-2.6l-10.9-1.7l-11-0.8l-11 0.3l-10.9 1.4l-10.7 2.6l-10.3 3.8l-9.8 4.9l-9.3 5.9l-8.7 6.8l-8 7.5l-7.5 8l-6.9 8.6l-6.2 9.1l-5.7 9.4l-5.1 9.8l-4.5 10l-4 10.3l-3.4 10.4l-2.8 10.7l-2.1 10.8l-1.3 10.9l-0.2 11l1 10.9l2.6 10.7l4.6 10l7.1 8.4l9.4 5.6l10.7 2.2l11-0.6l10.6-2.6l10.3-4l9.8-5l9.3-5.9l8.8-6.6l8.5-7l8.1-7.4l7.7-7.8l7.4-8.2l7.1-8.4l6.7-8.7l6.4-9l6.1-9.2l5.7-9.4l5.3-9.6l5-9.8l4.7-10l4.4-10.1l4.1-10.2l3.9-10.3l3.7-10.3l3.7-10.4l3.6-10.4l3.6-10.4l-3.5 10.4l-3.6 10.5l-3.7 10.3l-3.8 10.3l-4 10.3l-4.1 10.2l-4.1 10.2l-4 10.3l-3.8 10.3l-3.6 10.4l-3.3 10.5l-3.1 10.6l-3 10.5l-2.9 10.7l-2.4 10.7l-1.8 10.9l-0.2 11l2.7 10.6l6.8 8.5l10.1 4l10.9-0.6l10.3-3.7l9.5-5.7l8.6-6.9l7.8-7.7l7.3-8.2l6.8-8.6l6.5-8.9l6.2-9.1l5.9-9.4l5.6-9.4l5.4-9.6l5.2-9.7l5.1-9.8l5.1-9.7l5.2-9.7l5.2-9.7l5.5-9.6l5.7-9.3l6.3-9.1l6.8-8.7l7.6-7.9l8.5-7l9.4-5.7l10.2-4.1l10.7-2.1l11 0.9l9.7 4.9l5.8 9.2l1.3 10.9l-1.5 10.9l-2.7 10.7l-3 10.5l-3 10.6l-3 10.6l-2.9 10.6l-2.9 10.7l-3 10.5l-3.1 10.6l-3.4 10.5l-3.6 10.4l-3.9 10.3l-3.9 10.3l-4 10.2l-3.8 10.4l-3.7 10.3l-3.6 10.4l3.7-10.4l3.7-10.3l3.8-10.4l3.9-10.3l4-10.2l4.2-10.2l4.4-10.1l4.8-9.9l5.2-9.7l5.9-9.3l6.5-8.9l7-8.5l7.4-8.2l7.5-8.1l7.4-8.1l7.4-8.2l7.5-8.1l7.7-7.8l8.1-7.5l8.7-6.8l9.1-6.2l9.6-5.4l10-4.6l10.4-3.4l10.9-1.9l10.9 0.5l10.3 3.7l8.2 7.3l4.7 9.9l1.5 10.9l-0.8 11l-2.2 10.8l-3 10.6l-3.5 10.4l-3.5 10.4l-3.7 10.4l-3.6 10.4l-3.6 10.4l-3.7 10.4l-3.6 10.5l-3.4 10.4l-2.9 10.6l-1.8 10.9l0.4 11l4.3 10l9 6.1l10.9 0.4l10.3-3.6l9.2-6.1l8.2-7.3l7.7-7.9"/>
+    </svg>
+  </h1>
+</main>
+
+<!-- One window per app. To add a real video, drop it into media/ under the name in data-video. -->
+
+<section class="win direct" id="about" aria-label="About me">
+  <div class="scroll">
+    <article class="about">
+      <img class="photo" src="images/me.webp" width="941" height="1412" alt="Houdong Pan, arms folded, in a meadow below a granite cliff">
+      <div>
+        <h1 tabindex="-1">Houdong Pan</h1>
+        <p class="lead">Game programmer in Los Angeles. I build gameplay systems in C++ and C#, in Unreal Engine 5 and Unity.</p>
+        <dl class="schools">
+          <dt>University of Southern California</dt><dd>MS Computer Science (Game Development), 2025&#8288;–&#8288;2027</dd>
+          <dt>Purdue University</dt><dd>BS Game Development, 2021&#8288;–&#8288;2025</dd>
+        </dl>
+        <p class="buttons"><a class="button" href="files/Houdong-Pan-Resume.pdf" target="_blank" rel="noopener">Resume</a></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="win" id="zombillion" aria-label="Zombillion">
+  <div class="scroll">
+    <div class="stage" data-video="media/zombillion.mp4" data-poster="images/zombillion-poster.webp" data-sound data-volume="0.4"></div>
+    <article>
+      <header>
+        <div>
+          <h1 tabindex="-1">Zombillion</h1>
+          <p class="lead">An incremental zombie shooter set in a miniature city, filmed as if through a tilt-shift lens.</p>
+        </div>
+        <ul class="facts"><li>Solo developer</li><li>Unity 6, C#, HLSL</li><li>December 2026 to now</li></ul>
+      </header>
+
+      <section class="split">
+        <div>
+          <h2>3,000 zombies at 150 frames per second</h2>
+          <p>Each zombie is a plain struct in a native array, steered by Burst jobs and drawn with GPU instancing. Their walks, crawls and falls are baked into textures.</p>
+          <p>Measured at 1080p on an Apple M4.</p>
+        </div>
+        <img src="images/horde.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Hundreds of zombies crowd around an armored truck on a giant golden record">
+      </section>
+
+      <section class="wide">
+        <img src="images/lens.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The truck fires its booster through a crowd on a suburban street, sharp in the middle and blurred toward the corners">
+        <div class="under">
+          <h2>A real street, shrunk to a tabletop</h2>
+          <p>A custom URP render pass keeps a circle in the middle of the screen sharp and blurs everything toward the corners. The eye reads the result as a photo of a model.</p>
+        </div>
+      </section>
+
+      <section class="split flip">
+        <div>
+          <h2>Streets built from a seed</h2>
+          <p>Roads, houses, trees and props are placed by code, and the same seed always builds the same street. Asphalt cracks, siding, brick and shingles are drawn by HLSL shaders.</p>
+        </div>
+        <img src="images/street.webp" width="1200" height="675" loading="lazy" decoding="async" alt="Two-story houses with red shingle roofs around a cul-de-sac">
+      </section>
+
+      <section class="split">
+        <div>
+          <h2>One gun that evolves</h2>
+          <p>You carry a single gun. Buy all 140 of its upgrades and it turns into the next one: pistol, submachine gun, shotgun, assault rifle.</p>
+          <p>Kill streaks multiply the payout, so a long streak earns far more than several short ones.</p>
+        </div>
+        <img class="whole" src="images/strike.webp" width="1200" height="675" loading="lazy" decoding="async" alt="A streak of 284 kills multiplies the payout by 3.8">
+      </section>
+
+      <section class="wide">
+        <img src="images/boss.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A giant hairless cat charges at the truck across a casino floor">
+        <div class="under">
+          <h2>The owner’s cat</h2>
+          <p>The last boss is a hairless cat that died a while ago, and nobody has told the casino owner. The floor shows where it will pounce or sprint. At half health it gets faster.</p>
+        </div>
+      </section>
+
+      <section class="pair">
+        <img src="images/crash.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The truck smashes through the glass doors of a casino">
+        <img src="images/encore.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A thousand zombies pour into a rapper’s courtyard in time with the music">
+        <div class="under">
+          <h2>Four levels, thirty minutes</h2>
+          <p>The road runs from a cul-de-sac to a rapper’s mansion and through the glass doors of a casino. The player drives all of it.</p>
+        </div>
+      </section>
+
+      <section class="say">
+        <h2>1,200 tests, and a bot that plays the game</h2>
+        <p>I direct AI-assisted development with Claude Code. More than 1,200 automated tests check the result, and a bot plays full runs so that I can balance them.</p>
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="win" id="monkobra" aria-label="MonKobra">
+  <div class="scroll">
+    <div class="stage" data-video="media/monkobra.mp4" data-poster="images/monkobra-poster.webp" data-focus="0" data-sound data-volume="0.5"></div>
+    <article>
+      <header>
+        <div>
+          <h1 tabindex="-1">MonKobra</h1>
+          <p class="lead">An endless climbing game with a cobra right behind you.</p>
+          <p class="buttons"><a class="button" href="https://kami-lel.itch.io/monkobra" target="_blank" rel="noopener">Play in browser</a><a class="button light" href="https://www.youtube.com/watch?v=gxZ3D6r9My4" target="_blank" rel="noopener">Watch trailer</a></p>
+        </div>
+        <ul class="facts"><li>Gameplay engineer, product manager</li><li>Team of five</li><li>Unity, C#</li></ul>
+      </header>
+
+      <section class="split">
+        <div>
+          <h2>The tree never ends</h2>
+          <p>You guide a monkey up an infinite trunk. The game is free and runs in the browser, on phones too, with an online leaderboard and 22 achievements.</p>
+        </div>
+        <img class="whole" src="images/monkobra-climb.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The monkey flings itself past the 350 m mark, a green snake and a pineapple beside it">
+      </section>
+
+      <section class="wide">
+        <img class="whole" src="images/monkobra-king.webp" width="2200" height="1238" loading="lazy" decoding="async" alt="The crowned Cobra King strikes at the tree, high above the jungle, while the monkey dodges">
+        <div class="under">
+          <h2>Kings on the way up</h2>
+          <p>Boss fights break up the climb. The Cobra King strikes from above, the Spider King fights with webs, and Hardcore Mode is there for players who want more.</p>
+        </div>
+      </section>
+
+      <section class="split flip">
+        <div>
+          <h2>A jungle drawn by shaders</h2>
+          <p>I wrote the toon shaders and the procedural jungle skybox for Unity’s Universal Render Pipeline.</p>
+        </div>
+        <img class="whole" src="images/monkobra-spider.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Close to the monkey, outlined in white on mossy bark, as it hits the Spider King">
+      </section>
+
+      <section class="split">
+        <div>
+          <h2>Scores and rewards</h2>
+          <p>The player picks: a slower boss, or double the score and a harder one.</p>
+          <p>Rewards are data in ScriptableObjects, scoring is a set of separate C# modules, and the interface listens for events.</p>
+        </div>
+        <img class="whole" src="images/monkobra-pick.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Two cards under the words Pick one: next boss slower, or score times two and next boss harder">
+      </section>
+
+      <section class="columns">
+        <div><h2>Music from a script</h2><p>A Python pipeline that I built synthesizes all of the music and every sound effect.</p></div>
+        <div><h2>Playtest, then fix</h2><p>I designed the tutorial and the interface, and turned playtest notes into small, clearly scoped fixes.</p></div>
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="win" id="bassassin" aria-label="Bassassin">
+  <div class="scroll">
+    <div class="stage" data-video="media/bassassin.mp4" data-poster="images/bassassin-poster.webp" data-still="images/bassassin-title.webp" data-sound data-volume="0.55"></div>
+    <article>
+      <header>
+        <div>
+          <h1 tabindex="-1">Bassassin</h1>
+          <p class="lead">A first-person shooter where every shot lands on the beat.</p>
+        </div>
+        <ul class="facts"><li>Lead programmer</li><li>Unreal Engine 5, C++, Blueprints</li><li>January to May 2026</li></ul>
+      </header>
+
+      <section class="say">
+        <h2>One clock for the whole game</h2>
+        <p>A clock built on Unreal’s Quartz turns the tempo of the song into beat events, and every system that has to stay in time listens for them.</p>
+        <div class="lanes" aria-hidden="true">
+          <div><b>Beat</b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><b>Weapons</b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><b>Skills</b><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
+          <div><b>Effects</b><i></i><i class="off"></i><i></i><i class="off"></i><i></i><i class="off"></i><i></i><i class="off"></i></div>
+        </div>
+      </section>
+
+      <section class="split">
+        <div>
+          <h2>Combat on the beat</h2>
+          <p>Weapons, damage and skills subscribe to the beat events, so a shot fires when the music says so.</p>
+        </div>
+        <img class="whole" src="images/bassassin-fight.webp" width="1280" height="720" loading="lazy" decoding="async" alt="An explosion hits several enemies in the arena, for 100 each">
+      </section>
+
+      <section class="split flip">
+        <div>
+          <h2>Audio from Berklee</h2>
+          <p>A team at Berklee College of Music made the audio. I brought it into Unreal and tied the sound effects to combat and interaction events.</p>
+        </div>
+        <img class="whole" src="images/bassassin-giant.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A giant skeleton in a captain’s hat towers over the arena, next to a speaker with a glowing equalizer">
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="win" id="dream" aria-label="Dream Catchers">
+  <div class="scroll">
+    <div class="stage" data-video="media/dream.mp4" data-poster="images/dream-poster.webp" data-focus="0.3" data-sound data-volume="0.5"></div>
+    <article>
+      <header>
+        <div>
+          <h1 tabindex="-1">Dream Catchers</h1>
+          <p class="lead">A two-player online co-op horror game. Your voice is the lamp, and the monster can hear it.</p>
+        </div>
+        <ul class="facts"><li>Engineering producer</li><li>Team of 50</li><li>Unreal Engine 5</li><li>May 2026 to now, in development</li></ul>
+      </header>
+
+      <section class="columns three">
+        <div><h2>One plan for four teams</h2><p>I run the weekly sync between design, art, tech art and QA, and turn what each team needs into engineering tasks with a clear scope.</p></div>
+        <div><h2>Designer meets engineer</h2><p>Every feature request goes straight to the engineer who will build it. I set priorities and owners, and chase whatever is in the way.</p></div>
+        <div><h2>Done means tested</h2><p>I follow features and fixes from the first commit until the designer has accepted them and QA has checked them.</p></div>
+      </section>
+
+      <section class="split">
+        <div>
+          <h2>Speak up to see</h2>
+          <p>The microphone works as a lamp: the louder a player talks, the farther the light reaches.</p>
+          <p>The monster hunts by sound, so every word is a risk.</p>
+        </div>
+        <div class="voice" role="img" aria-label="A room seen from above. It is dark until the player speaks, then light spreads across the floor and a laid table">
+          <img src="images/dream-quiet.webp" width="984" height="615" loading="lazy" decoding="async" alt="">
+          <img src="images/dream-loud.webp" width="984" height="615" loading="lazy" decoding="async" alt="">
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </section>
+
+      <section class="wide">
+        <img src="images/dream-hall.webp" width="1672" height="922" loading="lazy" decoding="async" alt="A red-haired spirit with a net looks up at a stuffed rabbit that hangs in a very tall hallway">
+        <div class="under">
+          <h2>Home, but wrong</h2>
+          <p>Players are small spirits who live in a dreamcatcher and guard a child’s dreams. When one turns into a nightmare, the familiar house stretches, tilts and fills with toys that should not move.</p>
+        </div>
+      </section>
+
+      <section class="split flip">
+        <div>
+          <h2>Never hold it for long</h2>
+          <p>The pair has to find a lost orb and carry it back to its pedestal. The monster chases whoever holds it, so they keep passing.</p>
+          <p>Thrown through the monster, the orb hurts it and bounces on to the other player. Every clean catch makes the next throw faster and stronger.</p>
+        </div>
+        <img class="whole" src="images/dream-orb.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The monster glows red and reels as the orb flies past it toward a second player across the room">
+      </section>
+
+      <section class="wide">
+        <div class="cast">
+          <img src="images/dream-spirit.webp" width="414" height="834" loading="lazy" decoding="async" alt="A small gray spirit with thick red locks, pointed ears and laced boots">
+          <img src="images/dream-duck.webp" width="766" height="671" loading="lazy" decoding="async" alt="A white duck in a yellow top and striped shorts, arms stretched out">
+          <img src="images/dream-net.webp" width="345" height="1000" loading="lazy" decoding="async" alt="A net on a stick, woven like a dreamcatcher">
+          <img src="images/dream-ball.webp" width="517" height="520" loading="lazy" decoding="async" alt="The orb, a ridged white ball">
+        </div>
+        <div class="under">
+          <h2>New faces since the trailer</h2>
+          <p>The trailer shows an early prototype. Since then the art team has given both spirits a new look, along with the net they catch with and the orb itself.</p>
+        </div>
+      </section>
+
+      <section class="pair">
+        <img src="images/dream-boss-1.webp" width="1011" height="758" loading="lazy" decoding="async" alt="A marionette with pale blue wooden skin and a red bodice, held by strings">
+        <img src="images/dream-boss-2.webp" width="1180" height="885" loading="lazy" decoding="async" alt="The same marionette in a tutu, her face split into two">
+        <div class="under">
+          <h2>She used to be a toy</h2>
+          <p>The monsters were once toys in the house. This marionette is a boss in two phases, and in the second her face splits in two.</p>
+        </div>
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="win" id="render" aria-label="CPU Rendering Engine">
+  <div class="scroll">
+    <div class="stage" data-video="media/render.mp4" data-poster="images/render-poster.webp"></div>
+    <article>
+      <header>
+        <div>
+          <h1 tabindex="-1">CPU Rendering Engine</h1>
+          <p class="lead">A rasterizer and a ray tracer in C++. Every pixel is worked out on the processor, with no graphics API.</p>
+        </div>
+        <ul class="facts"><li>C++</li><li>August to November 2025</li></ul>
+      </header>
+
+      <section class="split">
+        <div>
+          <h2>Rays that keep going</h2>
+          <p>Each pixel sends a ray at spheres, planes and triangles. Shadow rays check every light, and mirrors pass the ray on until it reaches a depth limit.</p>
+          <p>The film at the top of this page came out of it, frame by frame.</p>
+        </div>
+        <img src="images/render-rays.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Mirror balls and a red gem on a glossy floor, reflecting each other">
+      </section>
+
+      <section class="split flip">
+        <div>
+          <h2>Triangles, clipped and filled</h2>
+          <p>Triangles are cut against all six sides of the view, filled with barycentric coordinates and sorted by a depth buffer.</p>
+          <p>Vertex and fragment shaders plug in as C++ functions, with flat, screen-space or perspective-correct interpolation.</p>
+        </div>
+        <img src="images/render-raster.webp" width="1200" height="900" loading="lazy" decoding="async" alt="A knot made of triangles, colored smoothly from blue to pink">
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="win" id="lazy" aria-label="Lazy Eye">
+  <div class="scroll">
+    <div class="stage" data-video="media/lazy.mp4" data-still="images/lazy-still.webp" data-sound data-whole></div>
+    <article>
+      <header>
+        <div>
+          <h1 tabindex="-1">Lazy Eye</h1>
+          <p class="lead">An upcoming documentary animation about its director’s life with amblyopia, or lazy eye.</p>
+        </div>
+        <ul class="facts"><li>Environment interaction engineer</li><li>Unreal Engine 5</li><li>Upcoming</li></ul>
+      </header>
+
+      <section class="columns three">
+        <div><h2>What I did</h2><p>I designed the interactions in Unreal Engine 5. The cut above is a work in progress.</p></div>
+        <div><h2>On a big screen in New York</h2><p>Official Selection of the 2026 Urbanworld Film Festival, an Academy Award-qualifying festival. It screened at Regal Union Square on October 15.</p></div>
+        <div><h2>Credits</h2><p>Directed by Jiaxi Wu, produced by Shufan Zhang.</p><p class="buttons"><a class="button" href="https://www.wujiaxiart.com/" target="_blank" rel="noopener">Jiaxi Wu’s website</a></p></div>
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="win" id="bird" aria-label="Too Bird To Handle">
+  <div class="scroll">
+    <div class="stage" data-video="media/bird.mp4" data-sound><div class="stand table"></div></div>
+    <article>
+      <header>
+        <div>
+          <h1 tabindex="-1">Too Bird To Handle</h1>
+          <p class="lead">A silent co-op card game about birds with very particular taste in gifts.</p>
+        </div>
+        <ul class="facts"><li>Tabletop card game</li><li>Outstanding Project, USC CTIN 488</li><li>Shown at the USC Games Expo</li></ul>
+      </header>
+
+      <section class="round">
+        <div><span class="card" style="--n:4"></span><h2>A bird turns up</h2><p>Each round reveals one bird and the gift it wants.</p></div>
+        <div><span class="card" style="--n:15"></span><h2>Everyone bids in secret</h2><p>Players put down a worm, leaf, rock or branch at the same time. Talking is not allowed.</p></div>
+        <div><span class="card" style="--n:8"></span><h2>One match wins</h2><p>If exactly one gift fits, the bird dates that player. If none do, it leaves with the Snatcher.</p></div>
+      </section>
+
+      <section class="split">
+        <div>
+          <h2>Six lost birds end the game</h2>
+          <p>The table wins together by collecting matching pairs in three of the four colors, before the Snatcher has dated six.</p>
+        </div>
+        <img class="square" src="images/board.webp" width="600" height="600" loading="lazy" decoding="async" alt="The game board, with the Snatcher crow perched over its dating pile">
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="win direct" id="contact" aria-label="Contact" data-dark>
+  <div class="scroll">
+    <article class="contact">
+      <img src="icons/contact.webp" alt="" width="150" height="150">
+      <h1 tabindex="-1">Contact</h1>
+      <ul class="list">
+        <li><button type="button" id="mail"><b>Email</b><span data-a="houdongpan" data-b="gmail.com"></span></button></li>
+        <li><a href="https://www.youtube.com/@HoudongPan" target="_blank" rel="noopener"><b>YouTube</b><span>@HoudongPan</span></a></li>
+        <!-- placeholders: turn each into a link like the YouTube one -->
+        <li><div class="none"><b>LinkedIn</b><span>Coming soon</span></div></li>
+        <li><div class="none"><b>GitHub</b><span>Coming soon</span></div></li>
+      </ul>
+      <p id="said" role="status" class="hush"></p>
+    </article>
+  </div>
+</section>
+
+<nav id="dock" aria-label="Projects">
+  <div id="glass" aria-hidden="true"></div>
+  <a class="app" href="#about"><img src="icons/about.webp" alt=""><span>About Me</span></a>
+  <a class="app" href="#zombillion"><img src="icons/zombillion.webp" alt=""><span>Zombillion</span></a>
+  <a class="app" href="#monkobra"><img src="icons/monkobra.webp" alt=""><span>MonKobra</span></a>
+  <a class="app" href="#bassassin"><img src="icons/bassassin.webp" alt=""><span>Bassassin</span></a>
+  <a class="app" href="#dream"><img src="icons/dream.webp" alt=""><span>Dream Catchers</span></a>
+  <a class="app" href="#render" data-short="Renderer"><img src="icons/render.webp" alt=""><span>CPU Rendering Engine</span></a>
+  <a class="app" href="#lazy"><img src="icons/lazy.webp" alt=""><span>Lazy Eye</span></a>
+  <a class="app" href="#bird" data-short="Too Bird"><img src="icons/bird.webp" alt=""><span>Too Bird To Handle</span></a>
+  <a class="app" href="#contact"><img src="icons/contact.webp" alt=""><span>Contact</span></a>
+  <div id="tip" aria-hidden="true"></div>
+  <div id="line" aria-hidden="true"><i></i></div>
+  <div id="dot" aria-hidden="true"></div>
+</nav>
+
+
+</body>
+</html>
