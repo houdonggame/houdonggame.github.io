@@ -37,6 +37,8 @@ const FEEL = {
     writeS: 2.3,         // name gets written
     soundInS: 2.6,       // sound of a film that has just come swells
     soundOutS: 0.4,
+    scrubLeaveS: 2.5,    // line of a long film leaves once the mouse rests
+    scrubStepS: 5,       // one arrow key on that line
 };
 
 /** How far things go out of focus; px on a screen 900 high, 0 is off. */
@@ -161,6 +163,7 @@ const now = {
     isDockUp: false,     // called up while reading a page
     tip: null,           // icon that shows its label
     top: 10,             // z-index of the front window
+    isScrubbing: false,  // visitor drags along a film
 };
 
 /** Sizes that follow from the size of the screen. */
@@ -209,6 +212,7 @@ class Film {
         this.isWanted = false;
         this.isHalted = isCalm;
         this.onRoll = null;    // called once the picture moves
+        this.scrubber = null;  // a long film has one
         // part of the film the banner keeps: 0 top, 1 bottom
         this.focus = Number(stage.dataset.focus || 0.5);
         this.volume = Number(stage.dataset.volume || 1);
@@ -295,6 +299,9 @@ class Film {
         });
         this.video = video;
         this.box.insertBefore(video, this.box.lastChild);
+        if (this.scrubber) {
+            this.scrubber.follow(video);
+        }
     }
 
     /** Tells whoever waits that the picture moves, or never will. */
@@ -314,6 +321,10 @@ class Film {
         }
         this.stage.classList.toggle('halted', this.isHalted && !!this.video);
         if (!this.video) {
+            return;
+        }
+        if (isWanted && this.scrubber && this.scrubber.isHeld) {
+            this.video.pause();    // sound stays as loud as it was
             return;
         }
         const isFading = !this.isHalted && !document.hidden
@@ -424,6 +435,9 @@ class Film {
     halt(isHalted) {
         this.isHalted = isHalted;
         this.want(this.isWanted);
+        if (this.scrubber) {
+            this.scrubber.call();
+        }
     }
 
     /** Lets the film be heard, or not. */
@@ -455,6 +469,9 @@ class Film {
     reset() {
         this.onRoll = null;
         this.isHalted = isCalm;
+        if (this.scrubber) {
+            this.scrubber.reset();
+        }
         this.level.jump(0);
         this.want(false);
         if (this.video) {
@@ -462,6 +479,241 @@ class Film {
             this.video.currentTime = 0;
         }
         this.nameSound();
+    }
+}
+
+// line of a long film  #######################################################
+
+/**
+ * Tells a time the way a clock does.
+ *
+ * @example
+ * // Returns '1:05'
+ * tellTime(65);
+ *
+ * @param {number} timeS
+ * @returns {string}
+ */
+function tellTime(timeS) {
+    const all = Math.floor(timeS);
+    return `${Math.floor(all / 60)}:${String(all % 60).padStart(2, '0')}`;
+}
+
+/** Shows how far a long film is & leads to any place in it. */
+class Scrubber {
+    /** @param {Film} film */
+    constructor(film) {
+        this.film = film;
+        this.show = new Spring(0, 0.32);
+        this.show.isKept = true;
+        this.isFresh = false;    // mouse has moved lately
+        this.isOver = false;     // mouse is on it
+        this.isHeld = false;     // visitor drags it
+        this.gripPx = 0;         // from the middle of the knob to the mouse
+        this.goalS = null;       // where the visitor wants the film to be
+        this.sentS = null;       // where it is on its way to
+        this.told = '';
+        this.leaveTimer = 0;
+        this.box = document.createElement('div');
+        this.box.className = 'scrub';
+        this.box.innerHTML = '<span></span>'
+            + '<div role="slider" tabindex="0"><i></i><i></i></div>'
+            + '<span></span>';
+        [this.past, this.whole] = this.box.querySelectorAll('span');
+        this.way = find('div', this.box);
+        this.way.setAttribute('aria-label', `${film.title}, position`);
+        this.way.setAttribute('aria-valuemin', 0);
+        this.listen();
+        film.stage.append(this.box);
+    }
+
+    /** Heeds the mouse, the finger & the keyboard. */
+    listen() {
+        const {box, way} = this;
+        way.addEventListener('pointerdown', (event) => this.grab(event));
+        way.addEventListener('pointermove', (event) => {
+            if (this.isHeld) {
+                this.drag(event.clientX);
+            }
+        });
+        way.addEventListener('lostpointercapture', () => this.hold(false));
+        way.addEventListener('keydown', (event) => this.step(event));
+        for (const type of ['focus', 'blur']) {
+            way.addEventListener(type, () => this.aim());
+        }
+        for (const type of ['pointerenter', 'pointerleave']) {
+            box.addEventListener(type, (event) => {
+                this.isOver = type === 'pointerenter'
+                    && event.pointerType !== 'touch';
+                this.aim();
+            });
+        }
+    }
+
+    /** @param {HTMLVideoElement} video - line keeps up with it from now on */
+    follow(video) {
+        video.addEventListener('durationchange', () => {
+            this.mark();
+            wake();              // now there is something to show
+        });
+        video.addEventListener('timeupdate', () => this.mark());
+        video.addEventListener('seeked', () => this.arrive());
+    }
+
+    /** @returns {number} length of the film, 0 until that is known; s */
+    get lengthS() {
+        const {video} = this.film;
+        return (video && video.duration) || 0;
+    }
+
+    /** @returns {number} where the film is, or is about to be; s */
+    get placeS() {
+        const {video} = this.film;
+        if (this.goalS !== null) {
+            return this.goalS;
+        }
+        return video ? video.currentTime : 0;
+    }
+
+    /** Puts the knob & the times where the film is. */
+    mark() {
+        const {lengthS, placeS, way} = this;
+        const past = tellTime(placeS);
+        const whole = tellTime(Math.round(lengthS));
+        const text = `${past} of ${whole}`;
+        way.style.setProperty('--at', lengthS ? placeS / lengthS : 0);
+        if (this.told !== text) {
+            this.told = text;
+            this.past.textContent = past;
+            this.whole.textContent = whole;
+            way.setAttribute('aria-valuemax', Math.round(lengthS));
+            way.setAttribute('aria-valuenow', Math.floor(placeS));
+            way.setAttribute('aria-valuetext', text);
+        }
+    }
+
+    /** @param {number} goalS - film goes there, one jump at a time; s */
+    seek(goalS) {
+        // the very end would throw it back to the start
+        this.goalS = clamp(goalS, 0, this.lengthS - 0.5);
+        if (!this.film.video.seeking) {
+            this.jump();
+        }
+        this.mark();
+    }
+
+    jump() {
+        this.sentS = this.goalS;
+        this.film.video.currentTime = this.goalS;
+    }
+
+    /** Film has got there: on to where the visitor has dragged it by now. */
+    arrive() {
+        if (this.goalS === this.sentS) {
+            this.goalS = null;
+            this.sentS = null;
+        } else {
+            this.jump();
+        }
+        this.mark();
+    }
+
+    /** Takes the knob, or brings it to the mouse first. */
+    grab(event) {
+        if (event.button !== 0 || !this.lengthS) {
+            return;
+        }
+        const {left, width} = this.way.getBoundingClientRect();
+        const knobX = left + width * this.placeS / this.lengthS;
+        const offPx = event.clientX - knobX;
+        const isOnKnob = Math.abs(offPx) < 12;
+        this.gripPx = isOnKnob ? offPx : 0;
+        this.way.setPointerCapture(event.pointerId);
+        this.hold(true);
+        if (!isOnKnob) {
+            this.drag(event.clientX);
+        }
+    }
+
+    /** @param {number} x - where the mouse has got to */
+    drag(x) {
+        const {left, width} = this.way.getBoundingClientRect();
+        const part = clamp((x - this.gripPx - left) / width, 0, 1);
+        this.seek(part * this.lengthS);
+    }
+
+    /** @param {boolean} isHeld - film stands still meanwhile */
+    hold(isHeld) {
+        const {film} = this;
+        this.isHeld = isHeld;
+        now.isScrubbing = isHeld;
+        film.stage.classList.toggle('sought', isHeld);
+        film.want(film.isWanted);
+        this.call();
+    }
+
+    /** Arrow keys go a few seconds, Home & End all the way. */
+    step(event) {
+        const {placeS, lengthS} = this;
+        const goalS = {
+            ArrowLeft: placeS - FEEL.scrubStepS,
+            ArrowDown: placeS - FEEL.scrubStepS,
+            ArrowRight: placeS + FEEL.scrubStepS,
+            ArrowUp: placeS + FEEL.scrubStepS,
+            Home: 0,
+            End: lengthS,
+        }[event.key];
+        if (goalS !== undefined && lengthS) {
+            event.preventDefault();
+            this.seek(goalS);
+            this.call();
+        }
+    }
+
+    /** Comes up, & leaves again after a while. */
+    call() {
+        this.isFresh = true;
+        this.aim();
+        clearTimeout(this.leaveTimer);
+        this.leaveTimer = setTimeout(() => {
+            this.isFresh = false;
+            this.aim();
+        }, FEEL.scrubLeaveS * 1000);
+    }
+
+    /** Stays only as long as it is of use: it lies on the picture. */
+    aim() {
+        // on a phone it has a place of its own below the picture
+        const isShown = view.isGrid || this.isFresh || this.isOver
+            || this.isHeld || this.film.isHalted
+            || this.way.matches(':focus-visible');
+        this.show.target = isShown ? 1 : 0;
+        wake();
+    }
+
+    /** @param {number} room - 0: page is shut, or the dock is in the way */
+    draw(room) {
+        const {style} = this.box;
+        const shown = room * this.show.value;
+        style.opacity = shown;
+        // the keyboard finds it even while it is out of sight
+        style.visibility = room > 0.01 && this.lengthS ? 'visible' : 'hidden';
+        style.pointerEvents = shown > 0.5 ? 'auto' : 'none';
+        style.transform = `translateY(${8 * (1 - this.show.value)}px)`;
+    }
+
+    /** Lets go of everything, for the next visit. */
+    reset() {
+        clearTimeout(this.leaveTimer);
+        this.isFresh = false;
+        this.isOver = false;
+        this.isHeld = false;
+        now.isScrubbing = false;
+        this.goalS = null;
+        this.sentS = null;
+        this.film.stage.classList.remove('sought');
+        this.aim();
+        this.show.jump(this.show.target);
     }
 }
 
@@ -505,6 +757,7 @@ const apps = [...document.querySelectorAll('.app')].map((link) => {
 });
 
 for (const app of apps.filter(({isWhole}) => isWhole)) {
+    app.film.scrubber = new Scrubber(app.film);
     app.more = document.createElement('button');
     app.more.type = 'button';
     app.more.className = 'sound more';
@@ -524,6 +777,14 @@ for (const {show} of apps) {
 /** @returns {object} app a link belongs to, if any */
 function findApp(link) {
     return apps.find((app) => app.link === link) || null;
+}
+
+/** Shows the line of the film on the open page, if it has one. */
+function callScrubber() {
+    const {app, mode} = now;
+    if (mode === 'page' && app.film && app.film.scrubber) {
+        app.film.scrubber.call();
+    }
 }
 
 // layout  ####################################################################
@@ -575,13 +836,36 @@ function measure() {
     for (const app of apps) {
         app.label.textContent = isGrid ? app.short : app.title;
         const isFull = app.isWhole && !isGrid;
-        app.hero = isFull ? {heroPx: h, edgePx: 0, roundPx: 0} : view;
+        app.hero = isFull ? {
+            heroPx: h,
+            edgePx: 0,
+            roundPx: 0,
+            raisePx: clearSubtitles(app.stage),
+        } : view;
         app.win.classList.toggle('full', isFull);
+        app.win.style.setProperty('--raise', `${app.hero.raisePx || 0}px`);
         app.win.style.setProperty('--hero', `${app.hero.heroPx}px`);
         app.win.style.setProperty('--edge', `${app.hero.edgePx}px`);
+        if (app.film && app.film.scrubber) {
+            app.film.scrubber.aim();
+        }
     }
     makeLens();
     wake();
+}
+
+/**
+ * Finds room for buttons above the subtitles of a film that fills the screen.
+ *
+ * @param {HTMLElement} stage - says how much of the picture subtitles take
+ * @returns {number} how far the buttons go up; px
+ */
+function clearSubtitles(stage) {
+    const {w, h, filmW, filmH} = view;
+    const pictureH = filmH * Math.min(w / filmW, h / filmH);
+    const takenPx = (h - pictureH) / 2
+        + pictureH * Number(stage.dataset.subtitles || 0);
+    return Math.max(takenPx + 8 - 26, 0);    // 26 below them anyway
 }
 
 /**
@@ -828,15 +1112,19 @@ function drawWindow(app) {
         : `inset(${edge}px ${edge}px ${end}px round ${roundPx * page}px)`;
     app.film.box.style.transform = frameFilm(app, page);
     app.stage.style.setProperty('--page', page);
-    const {sound} = app.film;
+    const {sound, scrubber} = app.film;
     if (sound) {
         // lower right corner of the film, however large that is
-        const low = app.hero === view ? h - 12 - edgePx - heroPx : 0;
+        const low = app.hero === view ? h - 12 - edgePx - heroPx
+            : app.hero.raisePx;
         sound.style.transform = `translateY(${low * (1 - page)}px)`;
         showButton(sound, exitShow.value * ramp(grow, 0.8, 1));
     }
     if (app.more) {
         showButton(app.more, ramp(page, 0.7, 1));
+    }
+    if (scrubber) {
+        scrubber.draw(ramp(page, 0.7, 1) * ramp(grow, 0.8, 1) * hide.value);
     }
     app.article.style.opacity = page === 0 ? 0 : 1;
 }
@@ -1193,6 +1481,7 @@ function openPage(app, isNew = true) {
     }
     setUpParts(app, !isShowing && app.grow.value < 1);
     aim();
+    callScrubber();
     name(app);
     if (isNew) {
         history.pushState(null, '', `#${app.id}`);
@@ -1441,7 +1730,7 @@ function watchRest(timeMs) {
 
 /** On a page, calls the dock up at the bottom edge & sends it away. */
 function watchEdge() {
-    if (now.mode !== 'page' || view.isGrid) {
+    if (now.mode !== 'page' || view.isGrid || now.isScrubbing) {
         return;
     }
     const isAtEdge = mouse.y > view.h - FEEL.dockEdgePx;
@@ -1482,6 +1771,7 @@ addEventListener('pointermove', (event) => {
     }
     watchEdge();
     watchHover();
+    callScrubber();
     wake();
 }, {passive: true});
 
@@ -1530,7 +1820,7 @@ document.addEventListener('click', (event) => {
         return;
     }
     const front = now.app;
-    if (!front || event.target.closest('.sound, a, button')) {
+    if (!front || event.target.closest('.sound, .scrub, a, button')) {
         return;
     }
     if (now.mode === 'preview') {
