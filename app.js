@@ -34,7 +34,9 @@ const FEEL = {
     filmWaitS: 2.5,      // slow film: start counting anyway
     dockLeaveS: 0.3,
     dockEdgePx: 26,      // on a page, dock comes up this close to the bottom
-    writeS: 2.3,         // name gets written
+    writeWaitS: 0.2,     // before the name gets written
+    writeS: 1.15,        // name gets written
+    writeLiftS: 0.035,   // pen goes from one stroke to the next
     soundInS: 2.6,       // sound of a film that has just come swells
     soundOutS: 0.4,
     scrubLeaveS: 2.5,    // line of a long film leaves once the mouse rests
@@ -2014,7 +2016,7 @@ function writeName() {
     const strokes = [...nameBox.querySelectorAll('path')];
     const lengths = strokes.map((stroke) => stroke.getTotalLength());
     const all = lengths.reduce((sum, length) => sum + length, 0);
-    let startMs = 350;
+    let startMs = FEEL.writeWaitS * 1000;
     const runs = strokes.map((stroke, i) => {
         const tookMs = FEEL.writeS * 1000 * lengths[i] / all;
         const run = stroke.animate(
@@ -2026,7 +2028,7 @@ function writeName() {
                 easing: 'cubic-bezier(.45,.05,.4,1)',
                 fill: 'forwards',
             });
-        startMs += tookMs + 70;
+        startMs += tookMs + FEEL.writeLiftS * 1000;
         return run.finished;
     });
     Promise.all(runs).then(() => nameBox.classList.add('done'));
