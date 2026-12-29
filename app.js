@@ -157,6 +157,7 @@ const tipShow = new Spring(0, 0.18);
 const exitShow = new Spring(0, 0.38);
 const ready = new Spring(0, 0.3);            // 1: a film is about to come
 const dawn = new Spring(0, 1.4);             // wallpaper on the first visit
+const settle = new Spring(0, 0.5);           // phone: 1 icons where they were
 tipShow.isKept = true;
 exitShow.isKept = true;
 
@@ -174,6 +175,9 @@ const now = {
 
 /** Sizes that follow from the size of the screen. */
 const view = {w: 0, h: 0, isGrid: false, blur: 0};
+
+/** Where a phone's icons were when its browser showed or hid a bar. */
+const last = {nameY: 0, gridY: 0, iconPx: 0, colPx: 0, rowPx: 0};
 
 /** Icon the mouse is on. */
 const hover = {
@@ -795,9 +799,25 @@ function callScrubber() {
 
 // layout  ####################################################################
 
+/**
+ * Lets the icons of a phone glide when a bar of the browser comes or goes.
+ *
+ * @param {string} key - one of the sizes in `last`
+ * @returns {number} that size at this moment
+ */
+function glide(key) {
+    const {value} = settle;
+    return value ? mix(view[key], last[key], value) : view[key];
+}
+
 /** Works out every size from the size of the screen. */
 function measure() {
     const {width: w, height: h} = home.getBoundingClientRect();
+    for (const key of Object.keys(last)) {
+        last[key] = glide(key);
+    }
+    settle.jump(view.isGrid && view.w === w ? 1 : 0);
+    settle.target = 0;
     view.w = w;
     view.h = h;
     view.isGrid = h > w && (w <= 720 || (isTouch && w < 900));
@@ -858,6 +878,14 @@ function measure() {
     }
     makeLens();
     wake();
+}
+
+/** Measures again if the screen is not as large as it was. */
+function watchSize() {
+    const {width, height} = home.getBoundingClientRect();
+    if (width !== view.w || height !== view.h) {
+        measure();
+    }
 }
 
 /**
@@ -1038,11 +1066,13 @@ function drawMark(mark, app, y, shown) {
 function drawGrid() {
     const open = Math.max(...apps.map((app) => app.isOn && app.grow.value));
     const zoom = 1 - 0.07 * open;
-    const {w, h, iconPx} = view;
+    const {w, h} = view;
+    const iconPx = glide('iconPx');
     blur(dock, isCovered() ? 0 : BLUR.film * open);
     apps.forEach((app, i) => {
-        const x = w / 2 + (i % 3 - 1) * view.colPx;
-        const y = view.gridY + Math.floor(i / 3) * view.rowPx + iconPx / 2;
+        const x = w / 2 + (i % 3 - 1) * glide('colPx');
+        const y = glide('gridY') + Math.floor(i / 3) * glide('rowPx')
+            + iconPx / 2;
         const spot = app.spot;
         spot.x = w / 2 + (x - w / 2) * zoom;
         spot.y = h / 2 + (y - h / 2) * zoom;
@@ -1050,7 +1080,9 @@ function drawGrid() {
         const {style} = app.link;
         style.transform = `translate(${spot.x}px,${spot.y}px)`
             + ` scale(${spot.s / 128})`;
-        style.opacity = app.isOn && !isCalm ? 0 : clamp(rise.value, 0, 1);
+        // all of it is back, label & shadow too, before its window has gone
+        const taken = app.isOn && !isCalm ? app.grow.value * app.show.value : 0;
+        style.opacity = clamp(rise.value, 0, 1) * (1 - ramp(taken, 0.03, 0.15));
     });
 }
 
@@ -1091,20 +1123,22 @@ function drawWindow(app) {
         const rest = 1 - grow;
         const cutX = (w - side) / 2 * rest;
         const cutTop = isGrid ? 0 : (h - side) / 2 * rest;
-        const cutEnd = (isGrid ? h - side : (h - side) / 2) * rest;
+        const endY = h - (isGrid ? h - side : (h - side) / 2) * rest;
         const scale = mix(s / side, 1, grow) * mix(1.03, 1, show);
         const atX = mix(x, w / 2, grow) - w / 2 * scale;
-        const atY = mix(y, h / 2, grow) - (cutTop + h - cutEnd) / 2 * scale;
+        const atY = mix(y, h / 2, grow) - (cutTop + endY) / 2 * scale;
         const round = Math.max(rest, 0) * (s * 0.25 + 60 * grow) / scale;
         style.transform = `translate(${atX}px,${atY}px) scale(${scale})`;
-        style.clipPath = `inset(${cutTop}px ${cutX}px ${cutEnd}px`
+        // counts from the top: a browser's bar may have taken some of the end
+        style.clipPath = `inset(${cutTop}px ${cutX}px calc(100% - ${endY}px)`
             + ` round ${round}px)`;
-        // melts into its icon, which stays on top; on a phone it is the icon
-        style.opacity = show * (isGrid ? 1 : ramp(grow, 0, 0.24));
+        // melts into its icon; on a phone it is the icon until the very end
+        style.opacity = show * ramp(grow, 0, isGrid ? 0.03 : 0.24);
     }
     focusWindow(app);
     if (app.ghost) {
         const gone = ramp(grow, 0.02, 0.4);
+        app.ghost.style.transform = `scaleY(${mix(1, h / w, grow)})`;
         app.ghost.style.opacity = 1 - gone;
         blur(app.ghost, BLUR.window * gone);
     }
@@ -1200,7 +1234,8 @@ function drawHome() {
     const wait = hover.over ? 0 : ready.value;
     const gone = clamp(away, 0, 1);
     const dark = 1 - dawn.value;
-    nameBox.style.transform = `translate(-50%,${view.nameY - 26 * away}px)`
+    const nameY = glide('nameY') - 26 * away;
+    nameBox.style.transform = `translate(-50%,${nameY}px)`
         + ` scale(${1 - 0.06 * away})`;
     nameBox.style.opacity = (1 - ramp(away, 0, 0.75)) * (1 - 0.15 * wait);
     blur(nameBox, mix(BLUR.nameWait * wait, BLUR.name, gone));
@@ -2079,6 +2114,8 @@ function start() {
     measure();
     showWall();
     addEventListener('resize', measure);
+    // a phone's browser shows & hides its bars without a word
+    new ResizeObserver(watchSize).observe(home);
     addEventListener('popstate', route);
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
