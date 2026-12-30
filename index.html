@@ -227,10 +227,9 @@
         <ul class="facts"><li>Engineering producer</li><li>Team of 50</li><li>Unreal Engine 5</li><li>May 2026 to now, in development</li></ul>
       </header>
 
-      <section class="columns three">
-        <div><h2>One plan for four teams</h2><p>I run the weekly sync between design, art, tech art and QA, and turn what each team needs into engineering tasks with a clear scope.</p></div>
-        <div><h2>Designer meets engineer</h2><p>Every feature request goes straight to the engineer who will build it. I set priorities and owners, and chase whatever is in the way.</p></div>
-        <div><h2>Done means tested</h2><p>I follow features and fixes from the first commit until the designer has accepted them and QA has checked them.</p></div>
+      <section class="say">
+        <h2>Between design and engineering</h2>
+        <p>As engineering producer I run the weekly sync between design, art, tech art and QA, turn what each team needs into scoped engineering tasks with an owner, and follow every one until QA has checked it.</p>
       </section>
 
       <section class="split">
@@ -295,23 +294,22 @@
       <header>
         <div>
           <h1 tabindex="-1">CPU Rendering Engine</h1>
-          <p class="lead">A rasterizer and a ray tracer in C++. Every pixel is worked out on the processor, with no graphics API.</p>
+          <p class="lead">A ray tracer and a rasterizer that I built in C++, with the CPU doing the work of a GPU. Every pixel is worked out on the processor, with no graphics API.</p>
         </div>
         <ul class="facts"><li>C++</li><li>August to November 2025</li></ul>
       </header>
 
       <section class="split">
         <div>
-          <h2>Rays that keep going</h2>
-          <p>Each pixel sends a ray at spheres, planes and triangles. Shadow rays check every light, and mirrors pass the ray on until it reaches a depth limit.</p>
-          <p>The film at the top of this page came out of it, frame by frame.</p>
+          <h2>Ray tracing engine</h2>
+          <p>Each pixel sends a ray at spheres, planes and triangles. Shadow rays check every light, and mirrors pass the ray on until it reaches a depth limit. It rendered the film at the top of this page, frame by frame.</p>
         </div>
         <img src="images/render-rays.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Mirror balls and a red gem on a glossy floor, reflecting each other">
       </section>
 
       <section class="split flip">
         <div>
-          <h2>Triangles, clipped and filled</h2>
+          <h2>Rasterization engine</h2>
           <p>Triangles are cut against all six sides of the view, filled with barycentric coordinates and sorted by a depth buffer.</p>
           <p>Vertex and fragment shaders plug in as C++ functions, with flat, screen-space or perspective-correct interpolation.</p>
         </div>
