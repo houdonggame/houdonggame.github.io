@@ -302,7 +302,7 @@
       <section class="split">
         <div>
           <h2>Ray tracing engine</h2>
-          <p>Each pixel sends a ray at spheres, planes and triangles. Shadow rays check every light, and mirrors pass the ray on until it reaches a depth limit. It rendered the film at the top of this page, frame by frame.</p>
+          <p>The camera casts one ray through each pixel into the scene. The engine intersects it with every sphere, plane and triangle and keeps the nearest hit. There the Phong reflection model adds up ambient, diffuse and specular light, and a shadow ray toward each light source tests whether the point is in shadow. Reflective surfaces spawn a new ray in the mirror direction, recursively, up to a depth limit. The film at the top of this page was rendered this way, frame by frame.</p>
         </div>
         <img src="images/render-rays.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Mirror balls and a red gem on a glossy floor, reflecting each other">
       </section>
@@ -310,8 +310,7 @@
       <section class="split flip">
         <div>
           <h2>Rasterization engine</h2>
-          <p>Triangles are cut against all six sides of the view, filled with barycentric coordinates and sorted by a depth buffer.</p>
-          <p>Vertex and fragment shaders plug in as C++ functions, with flat, screen-space or perspective-correct interpolation.</p>
+          <p>Every three vertices make one triangle. A vertex shader moves each vertex from model space into world space and then into the camera’s view space, and a projection matrix takes it on to clip space. Dividing by w, the distance from the camera, is what makes far things small; a viewport transform then maps the result onto the pixels of the screen. For each pixel the engine works out barycentric coordinates to tell whether it lies inside the triangle, and a depth buffer keeps only the nearest surface. The same coordinates blend the colors of the three vertices, corrected for perspective, and a fragment shader works out the pixel’s final color.</p>
         </div>
         <img src="images/render-raster.webp" width="1200" height="900" loading="lazy" decoding="async" alt="A knot made of triangles, colored smoothly from blue to pink">
       </section>
