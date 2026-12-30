@@ -132,6 +132,12 @@
         <ul class="facts"><li>Gameplay engineer, product manager</li><li>Team of five</li><li>Unity, C#</li></ul>
       </header>
 
+      <section class="columns three">
+        <div><h2>Gameplay engineer</h2><p>I built the scoring, designed the tutorial and the interface, wrote the shaders, and made a Python pipeline that synthesizes all the music and sound.</p></div>
+        <div><h2>Product manager</h2><p>I decided what the team built, coordinated the five of us, and wrote the requirements for each feature: what it should do and when it counts as done.</p></div>
+        <div><h2>Team</h2><p>Yuqing Lu, Belle Dai, Wenhai Dong, Yangyi Lu (Erik) and me.</p></div>
+      </section>
+
       <section class="split">
         <div>
           <h2>The tree never ends</h2>
@@ -151,7 +157,7 @@
       <section class="split flip">
         <div>
           <h2>A jungle drawn by shaders</h2>
-          <p>I wrote the toon shaders and the procedural jungle skybox for Unity’s Universal Render Pipeline.</p>
+          <p>I wrote the toon shaders and a procedural jungle skybox for Unity’s Universal Render Pipeline. The view changes with height: the forest drops away, clouds gather and a river comes into sight.</p>
         </div>
         <img class="whole" src="images/monkobra-spider.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Close to the monkey, outlined in white on mossy bark, as it hits the Spider King">
       </section>
@@ -159,15 +165,10 @@
       <section class="split">
         <div>
           <h2>Scores and rewards</h2>
-          <p>The player picks: a slower boss, or double the score and a harder one.</p>
-          <p>Rewards are data in ScriptableObjects, scoring is a set of separate C# modules, and the interface listens for events.</p>
+          <p>Every new meter, fruit and boss hit pays points, and a Hardcore boon can double the score for a harder boss.</p>
+          <p>I built the scoring as separate C# modules. Every point value is data in one ScriptableObject, and the interface listens for events.</p>
         </div>
         <img class="whole" src="images/monkobra-pick.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Two cards under the words Pick one: next boss slower, or score times two and next boss harder">
-      </section>
-
-      <section class="columns">
-        <div><h2>Music from a script</h2><p>A Python pipeline that I built synthesizes all of the music and every sound effect.</p></div>
-        <div><h2>Playtest, then fix</h2><p>I designed the tutorial and the interface, and turned playtest notes into small, clearly scoped fixes.</p></div>
       </section>
     </article>
   </div>
