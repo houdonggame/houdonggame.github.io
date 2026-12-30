@@ -34,9 +34,7 @@ const FEEL = {
     filmWaitS: 2.5,      // slow film: start counting anyway
     dockLeaveS: 0.3,
     dockEdgePx: 26,      // on a page, dock comes up this close to the bottom
-    writeWaitS: 0.2,     // before the name gets written
-    writeS: 1.15,        // name gets written
-    writeLiftS: 0.035,   // pen goes from one stroke to the next
+    writeS: 2.3,         // name gets written
     soundInS: 2.6,       // sound of a film that has just come swells
     soundOutS: 0.4,
     scrubLeaveS: 2.5,    // line of a long film leaves once the mouse rests
@@ -57,14 +55,11 @@ const BLUR = {
     small: 5,            // label & exit button
 };
 
-/** Whether this is Safari, or any browser on an iPhone. */
-const isSafari = 'GestureEvent' in window;
-
 /**
  * Less than that is sharp; px. Safari shows any blur below 1 px as if it were
  * 1, so things would stay soft to the very end & then jump into focus.
  */
-const LEAST_BLUR = isSafari ? 0.55 : 0.1;
+const LEAST_BLUR = 'GestureEvent' in window ? 0.55 : 0.1;
 
 // helpers  ###################################################################
 
@@ -172,7 +167,6 @@ const now = {
     app: null,
     focus: null,         // icon the keyboard is on
     pressed: null,
-    touched: null,       // phone: icon under the finger, its window is ready
     isDockUp: false,     // called up while reading a page
     tip: null,           // icon that shows its label
     top: 10,             // z-index of the front window
@@ -702,7 +696,7 @@ class Scrubber {
         // on a phone it has a place of its own below the picture
         const isShown = view.isGrid || this.isFresh || this.isOver
             || this.isHeld || this.film.isHalted
-            || hasRing(this.way);
+            || this.way.matches(':focus-visible');
         this.show.target = isShown ? 1 : 0;
         wake();
     }
@@ -760,6 +754,7 @@ const apps = [...document.querySelectorAll('.app')].map((link) => {
         isWhole: !!stage && 'whole' in stage.dataset,
         more: null,                        // button that leads to the text
         hero: null,                        // size of the film on the page
+        ghost: null,
         isOn: false,
         isReading: false,
         spot: {x: 0, y: 0, s: 1},          // icon on screen: middle & width
@@ -787,12 +782,6 @@ for (const app of apps.filter(({isWhole}) => isWhole)) {
 
 for (const {show} of apps) {
     show.isKept = true;
-}
-
-/** @returns {boolean} if the keyboard is on an element & its ring shows */
-function hasRing(element) {
-    return root.classList.contains('keys')
-        && element.matches(':focus-visible');
 }
 
 /** @returns {object} app a link belongs to, if any */
@@ -824,7 +813,6 @@ function glide(key) {
 /** Works out every size from the size of the screen. */
 function measure() {
     const {width: w, height: h} = home.getBoundingClientRect();
-    const {isGrid: wasGrid} = view;
     for (const key of Object.keys(last)) {
         last[key] = glide(key);
     }
@@ -862,16 +850,7 @@ function measure() {
         view.edgePx = 14;
         view.roundPx = 30;
     }
-    if (root.classList.toggle('grid', isGrid) !== wasGrid) {
-        // phone & computer move different parts of a window
-        for (const {win, scroll} of apps) {
-            for (const {style} of [win, scroll]) {
-                style.transform = '';
-                style.clipPath = '';
-                style.filter = '';
-            }
-        }
-    }
+    root.classList.toggle('grid', isGrid);
     root.style.setProperty('--hero', `${view.heroPx}px`);
     view.blur = isCalm || pace.isSlow ? 0 : clamp(h / 900, 0.7, 1.8);
     // on a phone the film is the banner from the start
@@ -974,17 +953,6 @@ function blurScreen(part, px) {
 }
 
 /**
- * Puts the wallpaper out of focus: mixes in a picture of it that is so already,
- * which costs a phone nothing.
- *
- * @param {number} px - on a screen 900 high, up to BLUR.wall
- */
-function softenWall(px) {
-    const part = view.blur && BLUR.wall ? px / BLUR.wall : 0;
-    wall.style.setProperty('--soft', Math.round(part * 1000) / 1000);
-}
-
-/**
  * Gives up on blur where it keeps making the frames come late.
  *
  * @param {number} tookS - time since the last frame; s
@@ -1053,7 +1021,6 @@ function drawRow() {
 
     const shown = clamp(rise.value, 0, 1);
     blur(dock, 0);
-    dock.style.transform = 'none';
     apps.forEach((app, i) => {
         const {at, size} = icons[i];
         const spot = app.spot;
@@ -1095,16 +1062,13 @@ function drawMark(mark, app, y, shown) {
     mark.style.opacity = isIdle ? 0 : shown;
 }
 
-/** Draws the icons of a phone in rows of three. No window ever changes one. */
+/** Draws the icons of a phone in rows of three. */
 function drawGrid() {
     const open = Math.max(...apps.map((app) => app.isOn && app.grow.value));
     const zoom = 1 - 0.07 * open;
     const {w, h} = view;
     const iconPx = glide('iconPx');
-    // in focus again before the window gets there
-    blur(dock, isCovered() ? 0 : BLUR.film * ramp(open, 0.3, 1));
-    dock.style.transform = `translate(${w / 2 * (1 - zoom)}px,`
-        + `${h / 2 * (1 - zoom)}px) scale(${zoom})`;
+    blur(dock, isCovered() ? 0 : BLUR.film * open);
     apps.forEach((app, i) => {
         const x = w / 2 + (i % 3 - 1) * glide('colPx');
         const y = glide('gridY') + Math.floor(i / 3) * glide('rowPx')
@@ -1114,8 +1078,11 @@ function drawGrid() {
         spot.y = h / 2 + (y - h / 2) * zoom;
         spot.s = iconPx * zoom;
         const {style} = app.link;
-        style.transform = `translate(${x}px,${y}px) scale(${iconPx / 128})`;
-        style.opacity = clamp(rise.value, 0, 1);
+        style.transform = `translate(${spot.x}px,${spot.y}px)`
+            + ` scale(${spot.s / 128})`;
+        // all of it is back, label & shadow too, before its window has gone
+        const taken = app.isOn && !isCalm ? app.grow.value * app.show.value : 0;
+        style.opacity = clamp(rise.value, 0, 1) * (1 - ramp(taken, 0.03, 0.15));
     });
 }
 
@@ -1142,14 +1109,10 @@ function drawWindow(app) {
     const show = app.show.value;
     const page = app.page.value;
     const {style} = app.win;
-    // on a phone all of the window goes out of focus, its edge too
-    const shape = (isGrid ? app.scroll : app.win).style;
-    const isStill = grow === 1 && show === 1;
-    app.win.classList.toggle('still', isStill);
 
-    if (isStill) {
+    if (grow === 1 && show === 1) {
         style.transform = 'none';
-        shape.clipPath = 'none';
+        style.clipPath = 'none';
         style.opacity = 1;
     } else {
         if (app.grow.target === 0) {
@@ -1161,22 +1124,24 @@ function drawWindow(app) {
         const cutX = (w - side) / 2 * rest;
         const cutTop = isGrid ? 0 : (h - side) / 2 * rest;
         const endY = h - (isGrid ? h - side : (h - side) / 2) * rest;
-        // on a phone it ends inside the icon: nothing sticks out around it
-        const into = isGrid ? 0.7 * s : s;
-        const scale = mix(into / side, 1, grow) * mix(1.03, 1, show);
+        const scale = mix(s / side, 1, grow) * mix(1.03, 1, show);
         const atX = mix(x, w / 2, grow) - w / 2 * scale;
         const atY = mix(y, h / 2, grow) - (cutTop + endY) / 2 * scale;
-        const round = (isGrid ? ramp(rest, 0, 0.2) * mix(s * 0.25, 44, grow)
-            : Math.max(rest, 0) * (s * 0.25 + 60 * grow)) / scale;
+        const round = Math.max(rest, 0) * (s * 0.25 + 60 * grow) / scale;
         style.transform = `translate(${atX}px,${atY}px) scale(${scale})`;
         // counts from the top: a browser's bar may have taken some of the end
-        shape.clipPath = `inset(${cutTop}px ${cutX}px calc(100% - ${endY}px)`
+        style.clipPath = `inset(${cutTop}px ${cutX}px calc(100% - ${endY}px)`
             + ` round ${round}px)`;
-        // melts into its icon
-        style.opacity = show * (isGrid ? ramp(grow, 0.04, 0.3)
-            : ramp(grow, 0, 0.24));
+        // melts into its icon; on a phone it is the icon until the very end
+        style.opacity = show * ramp(grow, 0, isGrid ? 0.03 : 0.24);
     }
     focusWindow(app);
+    if (app.ghost) {
+        const gone = ramp(grow, 0.02, 0.4);
+        app.ghost.style.transform = `scaleY(${mix(1, h / w, grow)})`;
+        app.ghost.style.opacity = 1 - gone;
+        blur(app.ghost, BLUR.window * gone);
+    }
     if (!app.stage) {
         return;
     }
@@ -1221,10 +1186,6 @@ function focusWindow(app) {
     }
     if (hover.over === app) {
         px += BLUR.filmWait * ready.value;
-    }
-    if (view.isGrid) {
-        blurScreen(app.win, px);
-        return;
     }
     blurScreen(scroll, px);
     // a bit larger meanwhile, or its blurred edge would show
@@ -1282,7 +1243,7 @@ function drawHome() {
     wall.style.opacity = dawn.value;
     home.style.visibility = isCovered() ? 'hidden' : 'visible';
     wall.style.visibility = home.style.visibility;
-    softenWall(isCovered() ? 0 : Math.max(BLUR.wall * dark,
+    blurScreen(wall, isCovered() ? 0 : Math.max(BLUR.wall * dark,
         mix(BLUR.wallWait * wait, BLUR.wall, gone)));
 
     const app = now.app;
@@ -1315,7 +1276,6 @@ function tick(timeMs) {
     const dtS = Math.min(tookS, 0.05);
     lastMs = timeMs;
     const wasTravelling = isTravelling();
-    const isArriving = !!now.app && !hasArrived(now.app);
     watchPace(tookS);
     watchMouse();
     watchRest(timeMs);
@@ -1345,9 +1305,6 @@ function tick(timeMs) {
     if (wasTravelling && !isTravelling()) {
         watchHover();
     }
-    if (isArriving && hasArrived(now.app)) {
-        playFilms();
-    }
     const isMoving = hover.sinceMs || springs.some(({isStill}) => !isStill);
     frame = isMoving ? requestAnimationFrame(tick) : 0;
 }
@@ -1361,51 +1318,41 @@ function tidy() {
         }
         const isGone = (app.grow.target === 0 && app.grow.value < 0.002)
             || (app.show.target === 0 && app.show.value < 0.002);
-        if (app !== front && app !== now.touched && (isCovered() || isGone)) {
+        if (app !== front && (isCovered() || isGone)) {
             shut(app);
             continue;
         }
-        // stays that way until it is shut: to change it means to paint it anew
-        app.isReading = app.isReading || !app.stage || app.page.value > 0.9;
-        app.win.classList.toggle('reads', app.isReading);
+        const isReading = app === front && (!app.stage
+            || (now.mode === 'page' && app.page.value > 0.9));
+        if (isReading !== app.isReading) {
+            app.isReading = isReading;
+            app.win.classList.toggle('reads', isReading);
+        }
     }
 }
 
 // windows  ###################################################################
 
-/** Sets a window up, still invisible inside its icon. */
-function prepare(app) {
-    if (app.isOn) {
-        return;
-    }
-    app.isOn = true;
-    app.win.classList.add('on');
-    app.scroll.scrollTop = 0;
-    app.grow.jump(0);
-    app.show.jump(1);
-    app.page.jump(view.isGrid ? 1 : 0);    // a phone goes straight to the page
-    drawWindow(app);
-}
-
 /** Puts a window in front. */
 function bring(app) {
-    prepare(app);
+    if (!app.isOn) {
+        app.isOn = true;
+        app.win.classList.add('on');
+        app.scroll.scrollTop = 0;
+        app.grow.jump(0);
+        app.show.jump(1);
+        app.page.jump(0);
+        if (view.isGrid) {
+            app.ghost = new Image();
+            app.ghost.src = find('img', app.link).src;
+            app.ghost.className = 'ghost';
+            app.ghost.alt = '';
+            app.win.append(app.ghost);
+        }
+    }
     now.top += 1;
     app.win.style.zIndex = now.top;
     app.win.inert = false;
-}
-
-/**
- * Has a window drawn while the finger is still on its icon, so that nothing is
- * left to do once it moves.
- */
-function readyWindow(app) {
-    now.touched = app;
-    if (!app.isOn) {
-        prepare(app);
-        app.win.inert = true;    // the tap is meant for the icon
-        wake();
-    }
 }
 
 /** Takes a window off the screen & back to how it was. */
@@ -1413,6 +1360,10 @@ function shut(app) {
     app.isOn = false;
     app.isReading = false;
     app.win.classList.remove('on', 'reads');
+    if (app.ghost) {
+        app.ghost.remove();
+        app.ghost = null;
+    }
     if (app.film) {
         app.film.reset();
     }
@@ -1455,19 +1406,9 @@ function playFilms() {
             const isSeen = app === now.app && now.mode !== 'home'
                 && (now.mode === 'preview'
                     || app.scroll.scrollTop < app.hero.heroPx);
-            app.film.want(isSeen && hasArrived(app) && !document.hidden);
+            app.film.want(isSeen && !document.hidden);
         }
     }
-}
-
-/**
- * A film that starts holds up a phone for some frames: it has to wait until its
- * window stands still.
- *
- * @returns {boolean} if a window is as good as open
- */
-function hasArrived(app) {
-    return !view.isGrid || app.grow.value > 0.99;
 }
 
 /** Darkens the exit button wherever it lies on white. */
@@ -1897,10 +1838,6 @@ addEventListener('pointerdown', (event) => {
         hover.sinceMs = 0;
         now.pressed.link.classList.add('down');
     }
-    const link = event.target.closest('.app');
-    if (link && view.isGrid) {
-        readyWindow(findApp(link));
-    }
 });
 
 for (const type of ['pointerup', 'pointercancel']) {
@@ -1910,13 +1847,6 @@ for (const type of ['pointerup', 'pointercancel']) {
         }
         if (now.pressed !== hit(event.clientX, event.clientY)) {
             now.pressed = null;
-        }
-        if (now.touched) {
-            // the click, if there is one, comes right after
-            setTimeout(() => {
-                now.touched = null;
-                wake();
-            }, 100);
         }
     });
 }
@@ -1968,11 +1898,6 @@ for (const type of ['click', 'keydown']) {
 
 // keyboard  ##################################################################
 
-// Safari puts its ring on whatever a script gives the focus, eg on the icon of
-// an app that was closed with a tap: rings only once a key was used
-addEventListener('keydown', () => root.classList.add('keys'), true);
-addEventListener('pointerdown', () => root.classList.remove('keys'), true);
-
 addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         goHome();
@@ -1993,7 +1918,7 @@ addEventListener('keydown', (event) => {
 });
 
 dock.addEventListener('focusin', (event) => {
-    if (hasRing(event.target)) {
+    if (event.target.matches(':focus-visible')) {
         now.focus = findApp(event.target);
         if (now.mode === 'page') {
             now.isDockUp = true;
@@ -2089,7 +2014,7 @@ function writeName() {
     const strokes = [...nameBox.querySelectorAll('path')];
     const lengths = strokes.map((stroke) => stroke.getTotalLength());
     const all = lengths.reduce((sum, length) => sum + length, 0);
-    let startMs = FEEL.writeWaitS * 1000;
+    let startMs = 350;
     const runs = strokes.map((stroke, i) => {
         const tookMs = FEEL.writeS * 1000 * lengths[i] / all;
         const run = stroke.animate(
@@ -2101,7 +2026,7 @@ function writeName() {
                 easing: 'cubic-bezier(.45,.05,.4,1)',
                 fill: 'forwards',
             });
-        startMs += tookMs + FEEL.writeLiftS * 1000;
+        startMs += tookMs + 70;
         return run.finished;
     });
     Promise.all(runs).then(() => nameBox.classList.add('done'));
@@ -2173,21 +2098,17 @@ async function decodeAhead() {
 
 /** Lets the wallpaper come into focus once it is there. */
 function showWall() {
+    const picture = new Image();
     const show = () => {
         dawn.target = 1;
         wake();
     };
-    const pictures = ['wall', 'wall-soft'].map((name) => {
-        const picture = new Image();
-        picture.src = `images/${name}.jpg`;
-        return picture.decode();
-    });
-    Promise.all(pictures).then(show, show);
+    picture.src = 'images/wall.jpg';
+    picture.decode().then(show, show);
 }
 
 /** Starts the page. */
 function start() {
-    root.classList.toggle('safari', isSafari);
     dealCards();
     setUpMail();
     measure();
