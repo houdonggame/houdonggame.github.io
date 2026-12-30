@@ -55,11 +55,14 @@ const BLUR = {
     small: 5,            // label & exit button
 };
 
+/** Whether this is Safari, or any browser on an iPhone. */
+const isSafari = 'GestureEvent' in window;
+
 /**
  * Less than that is sharp; px. Safari shows any blur below 1 px as if it were
  * 1, so things would stay soft to the very end & then jump into focus.
  */
-const LEAST_BLUR = 'GestureEvent' in window ? 0.55 : 0.1;
+const LEAST_BLUR = isSafari ? 0.55 : 0.1;
 
 // helpers  ###################################################################
 
@@ -1349,6 +1352,10 @@ function bring(app) {
             app.ghost.alt = '';
             app.win.append(app.ghost);
         }
+        // on a phone a page w/o a film has no layer of its own: Safari would
+        // paint all of it anew in every frame of its blur
+        app.scroll.style.willChange = isSafari && view.isGrid && !app.stage
+            ? 'filter' : '';
     }
     now.top += 1;
     app.win.style.zIndex = now.top;
